@@ -1,0 +1,191 @@
+openapi: 3.0.3
+info:
+  title: Petstore API
+  version: 1.0.0
+  description: A sample API that uses a petstore as an example to demonstrate features in the OpenAPI specification.
+  contact:
+    name: API Support
+    email: support@example.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+
+servers:
+  - url: https://petstore.example.com/v1
+    description: Production server
+
+tags:
+  - name: pets
+    description: Everything about your Pets
+  - name: store
+    description: Access to Petstore orders
+
+paths:
+  /pets:
+    get:
+      tags:
+        - pets
+      operationId: listPets
+      summary: List all pets
+      description: Returns all pets from the system that the user has access to.
+      parameters:
+        - name: limit
+          in: query
+          description: How many items to return at one time (max 100)
+          required: false
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: status
+          in: query
+          description: Filter by pet status
+          required: false
+          schema:
+            type: string
+            enum: [available, pending, sold]
+      responses:
+        '200':
+          description: A paged array of pets
+          content:
+            application/json:
+              schema:
+                $ref: '../models/pet.json#/definitions/PetList'
+              example:
+                data:
+                  - id: 1
+                    name: Buddy
+                    status: available
+                meta:
+                  total: 100
+                  limit: 20
+                  offset: 0
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    post:
+      tags:
+        - pets
+      operationId: createPets
+      summary: Create a pet
+      description: Creates a new pet in the store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../models/pet.json#/definitions/PetCreate'
+      responses:
+        '201':
+          description: Pet created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '../models/pet.json#/definitions/Pet'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - bearerAuth: []
+
+  /pets/{petId}:
+    get:
+      tags:
+        - pets
+      operationId: showPetById
+      summary: Info for a specific pet
+      description: Returns a single pet by its ID.
+      parameters:
+        - name: petId
+          in: path
+          description: The ID of the pet to retrieve
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '../models/pet.json#/definitions/Pet'
+        '404':
+          description: Pet not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /store/orders:
+    post:
+      tags:
+        - store
+      operationId: placeOrder
+      summary: Place an order for a pet
+      description: Places a new order in the store.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '../models/order.json#/definitions/OrderCreate'
+      responses:
+        '201':
+          description: Order placed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '../models/order.json#/definitions/Order'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+      security:
+        - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT authentication token
+    apiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for authentication
+
+  schemas:
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: integer
+          format: int32
+          description: Error code
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: array
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              issue:
+                type: string

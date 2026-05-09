@@ -1,0 +1,85 @@
+{
+  "$schema": "https://stoplight.io/schemas/project.v1.json",
+  "stoplight": {
+    "version": "4.0"
+  },
+  "meta": {
+    "id": "petstore-api-project",
+    "title": "Petstore API",
+    "description": "A sample Petstore API project demonstrating Stoplight Studio project structure with OpenAPI specs, data models, and documentation.",
+    "version": "1.0.0",
+    "maintainers": [
+      {
+        "name": "API Team",
+        "email": "api@example.com"
+      }
+    ],
+    "lifecycle": "production"
+  },
+  "nodes": [
+    {
+      "name": "Introduction",
+      "type": "article",
+      "uri": "docs/introduction.md",
+      "description": "Project overview and getting started guide"
+    },
+    {
+      "name": "Petstore API",
+      "type": "http_service",
+      "uri": "oas/petstore.yaml",
+      "description": "Main Petstore OpenAPI specification"
+    },
+    {
+      "name": "Auth API",
+      "type": "http_service",
+      "uri": "oas/auth.yaml",
+      "description": "Authentication service specification"
+    },
+    {
+      "name": "User Model",
+      "type": "model",
+      "uri": "models/user.json",
+      "description": "User data model schema"
+    },
+    {
+      "name": "Pet Model",
+      "type": "model",
+      "uri": "models/pet.json",
+      "description": "Pet data model schema"
+    },
+    {
+      "name": "Order Model",
+      "type": "model",
+      "uri": "models/order.json",
+      "description": "Order data model schema"
+    },
+    {
+      "name": "API Design Guidelines",
+      "type": "article",
+      "uri": "docs/guidelines.md",
+      "description": "API design standards and conventions"
+    },
+    {
+      "name": "Changelog",
+      "type": "article",
+      "uri": "docs/changelog.md",
+      "description": "API version changelog"
+    }
+  ],
+  "workspace": {
+    "openapi": {
+      "styleguide": {
+        "extends": ["spectral:oas"],
+        "rules": {
+          "info-contact": "warn",
+          "info-description": "error",
+          "no-script-tags-in-markdown": "error",
+          "oas3-valid-media-example": "warn",
+          "operation-operationId": "error",
+          "operation-tags": "hint",
+          "operation-description": "warn"
+        }
+      }
+    }
+  }
+}
